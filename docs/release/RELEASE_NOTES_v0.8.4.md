@@ -1,0 +1,42 @@
+# Release notes — v0.8.4 (Go 1.26.11 + klauspost/compress 1.20.2)
+
+**Date:** 2026-12-07  
+**Tag:** `v0.8.4`  
+**Baseline:** continues `v0.8.3`  
+**Merge commits:** [PR #40](https://github.com/hilather/go-jenkins-mcp/pull/40) (Go 1.26.11 and `klauspost/compress` v1.20.2; #41 folded into #40)
+
+> Default pilot remains **read-only** local stdio. Admin HTTP (`jenkins-mcp admin serve`) and admin MCP stay **opt-in**. Mutations stay **off** unless `--allow-mutations`.
+
+## Highlights
+
+### Go toolchain 1.26.10 → 1.26.11 (PR #40)
+
+Go 1.26.11 includes security fixes to cgo, the go command, the compiler, the linker and net/http. [#40](https://github.com/hilather/go-jenkins-mcp/pull/40) moves `go.mod` to `go 1.26.11`, the CI Rocky fallback tarball to `go1.26.11`, `deploy/gateway` and `deploy/local` to `golang:1.26.11-bookworm`, `testdata/oauth-lab` to `golang:1.26.11-alpine`, and `CONTRIBUTING.md` and `docs/getting-started/local-native.md`.
+
+### `klauspost/compress` v1.18.7 → v1.20.2 (PR #41 folded into #40)
+
+The same squash also moves the direct require `github.com/klauspost/compress` from v1.18.7 to v1.20.2 and updates `go.sum`, for [GO-2026-6865](https://pkg.go.dev/vuln/GO-2026-6865) (panic on two-block frames). Keystone asked that #41 be folded into #40 so the toolchain bump did not land with a known-red govulncheck. No `.go` source, CLI flag, config schema, or admin SPA change; the committed `internal/admin/uiembed` is untouched.
+
+## Breaking / migration
+
+| Change | Operator action |
+|--------|-----------------|
+| Go build floor `1.26.10` → `1.26.11` | Build and image builds need Go **1.26.11+** (`go.mod`). No runtime change. |
+| `klauspost/compress` v1.18.7 → v1.20.2 | Rebuild against this module set. No operator-visible API or flag change. |
+
+## Security / residual honesty
+
+Residuals from [v0.8.3](https://github.com/hilather/go-jenkins-mcp/blob/v0.8.3/docs/release/RELEASE_NOTES_v0.8.3.md) are unchanged, except that GO-2026-6865 is addressed by the compress bump above.
+
+## Gates checklist (REL-002 lite)
+
+| Gate | Evidence | Status for this cut |
+|------|----------|---------------------|
+| Release notes current | This file. Tag workflow resolves `docs/release/RELEASE_NOTES_${TAG}.md` and fails if missing. | Required before tag |
+| `make fmt` / `make lint` / `make test` | CI `lint-test-build` on tip SHA | Required |
+| `make docs-check` | Docs job / local | Required |
+| `make admin-ui-check` | CI `admin-ui` | Required |
+
+## See also
+
+- Previous: [RELEASE_NOTES_v0.8.3.md](https://github.com/hilather/go-jenkins-mcp/blob/v0.8.3/docs/release/RELEASE_NOTES_v0.8.3.md)
