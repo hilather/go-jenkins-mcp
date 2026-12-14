@@ -1,10 +1,10 @@
 # Publish GitHub Releases for version tags (v*).
 # Builds Tier-1 Linux packages and attaches them with SHA256SUMS / BUILD_INFO.
 #
-# Artifacts (when tooling allows):
+# Artifacts (all required; the job fails if any is missing):
 #   - linux/amd64 tarball (always)
 #   - linux/amd64 .deb (dpkg-deb on Ubuntu runner)
-#   - linux/amd64 .rpm (rpmbuild installed in this job)
+#   - linux/amd64 .rpm (rpmbuild installed in this job; required — no arm64 rpm on the amd64 runner)
 #   - linux/arm64 tarball (cross-compile; GOARCH=arm64)
 #   - linux/arm64 .deb when dpkg-deb accepts arm64 (same runner)
 #   - SHA256SUMS + BUILD_INFO
@@ -138,10 +138,25 @@ jobs:
           echo "=== upload set ==="
           ls -la dist/upload/
           cat dist/upload/SHA256SUMS
-          # Fail closed if we lack at least the portable amd64 tarball.
-          test -f dist/upload/jenkins-mcp_${VERSION}_linux_amd64.tar.gz
-          # Fail closed if arm64 tarball missing (cross-compile is required).
-          test -f dist/upload/jenkins-mcp_${VERSION}_linux_arm64.tar.gz
+          # Fail closed if any expected release asset is missing. v0.8.4 shipped
+          # without its rpm because rpmbuild failed and package-linux.sh only
+          # warned; check the full v0.8.3 asset set before publishing.
+          missing=0
+          for base in \
+            "jenkins-mcp_${VERSION}_linux_amd64.tar.gz" \
+            "jenkins-mcp_${VERSION}_linux_arm64.tar.gz" \
+            "jenkins-mcp_${VERSION}_amd64.deb" \
+            "jenkins-mcp_${VERSION}_arm64.deb" \
+            "jenkins-mcp-${VER_STRIP}-1.x86_64.rpm" \
+            SHA256SUMS \
+            BUILD_INFO
+          do
+            if [[ ! -f "dist/upload/${base}" ]]; then
+              echo "::error::missing release asset dist/upload/${base}"
+              missing=1
+            fi
+          done
+          [[ "$missing" -eq 0 ]]
 
       - name: Create / update GitHub Release
         uses: softprops/action-gh-release@v2
