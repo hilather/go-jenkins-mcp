@@ -40,16 +40,22 @@ jobs:
             container: ""
           - id: rocky9
             container: rockylinux:9
-    container: ${{ matrix.container || null }}
+    # rockylinux:9 (digest 03303863, rebuilt 2026-11-13) ships no PATH in
+    # image config. After a later step appends to $GITHUB_PATH, GHA rebuilds
+    # PATH from the image env (empty) plus the new dir, and `shell: bash`
+    # cannot find bash. Set a system PATH on the container only (ubuntu
+    # matrix cell still has an empty matrix.container and runs on the host).
+    container: ${{ matrix.container && fromJSON(format('{{"image":"{0}","env":{{"PATH":"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"}}}}', matrix.container)) || null }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Go (container)
+      - name: Install container packages
         if: matrix.container != ''
         run: |
-          dnf install -y golang git make tar gzip which || yum install -y golang git make tar gzip which
-          go version || true
+          # Official toolchain is installed in the next step. Do not pull the
+          # distro golang RPM (currently 1.27.4), which is immediately shadowed.
+          dnf install -y git make tar gzip which || yum install -y git make tar gzip which
 
       - name: Setup Go
         if: matrix.container == ''
