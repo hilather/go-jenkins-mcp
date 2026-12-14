@@ -1,9 +1,9 @@
 # Release notes — v0.8.4 (Go 1.26.11 + klauspost/compress 1.20.2)
 
-**Date:** 2026-12-07  
+**Date:** 2026-12-14  
 **Tag:** `v0.8.4`  
 **Baseline:** continues `v0.8.3`  
-**Merge commits:** [PR #40](https://github.com/hilather/go-jenkins-mcp/pull/40) (Go 1.26.11 and `klauspost/compress` v1.20.2; #41 folded into #40)
+**Merge commits:** [PR #40](https://github.com/hilather/go-jenkins-mcp/pull/40) (Go 1.26.11 and `klauspost/compress` v1.20.2; #41 folded into #40) · [PR #43](https://github.com/hilather/go-jenkins-mcp/pull/43) (rockylinux:9 CI PATH; distro golang RPM not installed)
 
 > Default pilot remains **read-only** local stdio. Admin HTTP (`jenkins-mcp admin serve`) and admin MCP stay **opt-in**. Mutations stay **off** unless `--allow-mutations`.
 
@@ -16,6 +16,10 @@ Go 1.26.11 includes security fixes to cgo, the go command, the compiler, the lin
 ### `klauspost/compress` v1.18.7 → v1.20.2 (PR #41 folded into #40)
 
 The same squash also moves the direct require `github.com/klauspost/compress` from v1.18.7 to v1.20.2 and updates `go.sum`, for [GO-2026-6865](https://pkg.go.dev/vuln/GO-2026-6865) (panic on two-block frames). Keystone asked that #41 be folded into #40 so the toolchain bump did not land with a known-red govulncheck. No `.go` source, CLI flag, config schema, or admin SPA change; the committed `internal/admin/uiembed` is untouched.
+
+### CI: rockylinux:9 job PATH (PR #43)
+
+[#43](https://github.com/hilather/go-jenkins-mcp/pull/43) is CI-only. Squash `e9836af` on master sets the `lint-test-build` rocky9 container `PATH` to `/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin` when `matrix.container` is set, because current `rockylinux:9` (digest `03303863`, rebuilt 2026-11-13, per the workflow comment) ships no `PATH` in the image config. After `Setup Go (container fallback pin)` appends `$GITHUB_PATH`, later `shell: bash` steps could not find bash. The ubuntu matrix cell is unchanged and still runs on the host. The container package step no longer installs the distro `golang` RPM (the committed comment calls that RPM currently 1.27.4 and immediately shadowed). It installs `git`, `make`, `tar`, `gzip`, and `which` only. No runtime, CLI, config schema, admin SPA, or operator change.
 
 ## Breaking / migration
 
