@@ -246,6 +246,10 @@ elif command -v rpmbuild >/dev/null 2>&1; then
 
   SPEC="$RPM_TOP/SPECS/${NAME}.spec"
   cat >"$SPEC" <<EOF
+# rpm 6 on ubuntu-26.04 runs find-debuginfo, which needs eu-strip from
+# elfutils. rpm 4.18 used on v0.8.3 produced no debuginfo subpackage.
+%global debug_package %{nil}
+%global _enable_debug_packages 0
 Name:           ${NAME}
 Version:        ${RPM_VERSION}
 Release:        1%{?dist}
