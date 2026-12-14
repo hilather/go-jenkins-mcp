@@ -34,7 +34,7 @@ go1.26.11 is affected by five Go standard-library advisories fixed in go1.26.12:
 
 ## Security / residual honesty
 
-Residuals from [v0.8.3](https://github.com/hilather/go-jenkins-mcp/blob/v0.8.3/docs/release/RELEASE_NOTES_v0.8.3.md) are unchanged, except that GO-2026-6865 is addressed by the compress bump above, and GO-2026-7052, GO-2026-7051, GO-2026-7049, GO-2026-7039 and GO-2026-7037 are addressed by the Go 1.26.12 bump above.
+Residuals from [v0.8.3](https://github.com/hilather/go-jenkins-mcp/blob/v0.8.3/docs/release/RELEASE_NOTES_v0.8.3.md) are unchanged, except that GO-2026-6865 is addressed by the compress bump above.
 
 ## Gates checklist (REL-002 lite)
 
